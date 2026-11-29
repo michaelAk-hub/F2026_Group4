@@ -93,6 +93,7 @@ All endpoints start with `/api`.
 | GET | `/api/reservations/mine` | `{ reservations }`: only MY reservations, newest first, with `parkingSpotID.spotLocation` and the payment in `paymentID` | Member 5 |
 | GET | `/api/payments/mine` | `{ payments }`: only MY payments, newest first, with `receiptId`, `cardLast4` and `reservationId` | Member 5 |
 | GET | `/api/admin/dashboard` | Administrators only: live occupancy, revenue of the last 24 h / 7 days / 30 days, refunds and the 5 latest payments (used by `admin.html`) | Member 5 |
+| GET | `/api/reports?range=daily` | Administrators only: usage, revenue and violations per day, week (`weekly`) or month (`monthly`), for the reports page. See [Reports](#reports-get-apireports) | Member 5 |
 
 Example answer of `GET /api/spots`:
 
@@ -134,6 +135,53 @@ stream.addEventListener('update', (e) => {
 - A spot that becomes `unknown` because its sensor went silent (RQ28) is also sent as an update.
 - A new sensor time alone (heartbeat) is not sent, only changes that the map shows.
 - If the connection drops, the browser reconnects by itself after 3 seconds and gets a new `snapshot`.
+
+### Reports: `GET /api/reports`
+
+Administrators only (RQ20). It gives the numbers for the reports page, one row per day, week or month, oldest first, and the totals.
+
+| Query | Meaning |
+|---|---|
+| `range` | `daily`, `weekly` (Monday to Sunday) or `monthly` (required) |
+| `periods` | How many days / weeks / months (default 7 / 8 / 6, at most 31 / 26 / 12) |
+| `end` | `YYYY-MM-DD`: the last period is the one that contains this day (default: today) |
+
+Example: `GET /api/reports?range=weekly&periods=2&end=2026-11-29` with the admin token (`Authorization: Bearer <token>`):
+
+```json
+{
+  "range": "weekly",
+  "timeZone": "Europe/Nicosia",
+  "currency": "EUR",
+  "from": "2026-11-15T22:00:00.000Z",
+  "to": "2026-11-29T22:00:00.000Z",
+  "periods": [
+    {
+      "label": "2026-11-16",
+      "start": "2026-11-15T22:00:00.000Z",
+      "end": "2026-11-22T22:00:00.000Z",
+      "usage": { "reservations": 3, "hours": 6.5, "cancelled": 1 },
+      "revenue": { "amount": 13, "payments": 3 },
+      "refunds": { "amount": 4, "payments": 1 },
+      "violations": { "total": 2, "unresolved": 1, "resolved": 1, "dismissed": 0 }
+    }
+  ],
+  "totals": {
+    "usage": { "reservations": 3, "hours": 6.5, "cancelled": 1, "topSpots": [{ "spot": "Lot A - Spot 01", "reservations": 2 }] },
+    "revenue": { "amount": 13, "payments": 3 },
+    "refunds": { "amount": 4, "payments": 1 },
+    "violations": { "total": 2, "unresolved": 1, "resolved": 1, "dismissed": 0, "byType": [{ "type": "Unreserved parking", "count": 2 }] }
+  },
+  "generatedAt": "2026-11-29T16:00:00.000Z"
+}
+```
+
+- `label` is the name for the chart: `2026-11-29` (a day), the Monday `2026-11-23` (a week) or `2026-11` (a month). Every period is in the list, also the ones with only zeros.
+- **usage**: paid reservations on the day they start, their booked hours, and the cancelled ones. Unpaid reservations are not counted.
+- **revenue**: paid payments at the moment they were paid, the same rule as the admin dashboard. A refunded payment is not revenue; it is counted in **refunds** on the day of the refund.
+- **violations**: violations detected in the period (Member 4), by their status now.
+- Days are counted in Cyprus time (`Europe/Nicosia`), also when the server runs on UTC.
+- A wrong `range`, `periods` or `end` gives `400` with `{ message }`; no token `401`; a driver `403`.
 
 ### Administrator account
 
