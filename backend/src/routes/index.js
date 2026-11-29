@@ -25,6 +25,10 @@ router.get('/payments/mine', requireAuth, requireRole('driver'), myPayments);
 const { adminDashboard } = require('../controllers/adminDashboardController');
 router.get('/admin/dashboard', requireAuth, requireRole('admin'), adminDashboard);
 
+// /api/reports?range=daily|weekly|monthly (Member 5, week 7): usage, revenue and violations, administrators only
+const { adminReports } = require('../controllers/reportsController');
+router.get('/reports', requireAuth, requireRole('admin'), adminReports);
+
 // /api/reservations (Member 3, week 4)
 router.use('/reservations', require('./reservations'));
 
