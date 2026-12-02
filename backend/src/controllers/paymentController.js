@@ -3,6 +3,7 @@ const Account = require('../models/Account');
 const Reservation = require('../models/reservation');
 const Payment = require('../models/payment');
 const { validateCard, chargeCard } = require('../services/paymentService');
+const { logEvent } = require('../utils/logger');
 
 // The token has the account id. The reservation needs the user (driver) id.
 // (Same helper as in reservationController.js)
@@ -52,6 +53,12 @@ async function payReservation(req, res) {
   // The mock bank. A declined card leaves the payment Incomplete, so the driver can try again.
   const result = chargeCard({ cardNumber }, payment.paymentAmount);
   if (!result.approved) {
+    logEvent('payment.declined', {
+      accountId: req.user.accountId,
+      reservationId: reservation._id,
+      paymentId: payment._id,
+      amount: payment.paymentAmount,
+    });
     return res.status(402).json({ message: result.message });
   }
 
@@ -64,6 +71,16 @@ async function payReservation(req, res) {
   if (update.modifiedCount !== 1) {
     return res.status(409).json({ message: 'This reservation is already paid.' });
   }
+
+  // The log gets the receipt and the last 4 digits only, never the card number or the CVV
+  logEvent('payment.approved', {
+    accountId: req.user.accountId,
+    reservationId: reservation._id,
+    paymentId: payment._id,
+    receiptId: result.receiptId,
+    amount: payment.paymentAmount,
+    cardLast4: result.cardLast4,
+  });
 
   res.json({
     message: 'Payment successful.',
