@@ -39,6 +39,11 @@ async function register(req, res) {
     return res.status(400).json({ message: 'Passwords do not match.' });
   }
 
+  // The email must be text, not an object (week 7)
+  if (email !== undefined && typeof email !== 'string') {
+    return res.status(400).json({ message: 'Email must be text.' });
+  }
+
   // RQ01: one account per email
   if (email && await Account.findOne({ accountEmail: email.trim().toLowerCase() })) {
     return res.status(409).json({ message: 'This email is already registered.' });
@@ -67,6 +72,10 @@ async function login(req, res) {
 
   if (!email || !password) {
     return res.status(400).json({ message: 'Email and password are required.' });
+  }
+  // Only text is accepted, not an object like { "$ne": null } (week 7)
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ message: 'Email and password must be text.' });
   }
 
   // select('+...') because the hash is hidden by default (select: false)
