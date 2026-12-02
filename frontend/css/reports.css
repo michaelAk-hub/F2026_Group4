@@ -1,0 +1,39 @@
+.reports-content {
+  min-width: 0;
+}
+
+.report-range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.report-range label,
+.report-values summary {
+  color: var(--color-navy);
+  font-weight: 600;
+}
+
+.report-range select {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* Chart.js sizes each canvas using its container. */
+.report-chart {
+  position: relative;
+  height: 220px;
+}
+
+.report-values summary {
+  cursor: pointer;
+}
+
+.report-values table {
+  margin-top: var(--space-3);
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports - Smart Parking</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/reports.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar" aria-label="Administrator">
+      <div class="brand-name">
+        <span class="logo">P</span>
+        <span>SMART PARKING<small>ADMINISTRATOR</small></span>
+      </div>
+      <ul class="menu-links">
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="admin-sensors.html">Sensors</a></li>
+        <li><a href="admin-violations.html">Violations</a></li>
+        <li><a href="reports.html" class="active" aria-current="page">Reports</a></li>
+        <li><a href="login.html" onclick="logout(); return false;">Logout</a></li>
+      </ul>
+    </nav>
+
+    <main class="content reports-content">
+  <h1>Reports</h1>
+
+  <section class="box report-range">
+    <label for="report-range">Report period</label>
+    <select id="report-range">
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+    </select>
+  </section>
+
+  <p id="report-status" role="status"></p>
+  <button id="retry-report" class="filter-btn" type="button" hidden>Try again</button>
+
+  <div id="report-results" hidden>
+    <div id="report-charts" aria-hidden="true" hidden>
+      <section class="box">
+        <h2>Parking usage</h2>
+        <div class="report-chart">
+          <canvas id="usage-chart"></canvas>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2>Revenue (€)</h2>
+        <div class="report-chart">
+          <canvas id="revenue-chart"></canvas>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2>Violations</h2>
+        <div class="report-chart">
+          <canvas id="violations-chart"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <details class="box report-values" id="report-values">
+      <summary>Report values</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Period</th>
+            <th scope="col">Parking usage</th>
+            <th scope="col">Revenue (€)</th>
+            <th scope="col">Violations</th>
+          </tr>
+        </thead>
+        <tbody id="report-rows"></tbody>
+      </table>
+    </details>
+  </div>
+</main>
+  </div>
+
+  <script defer src="js/auth.js"></script>
+<script defer src="js/api.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+  integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+  crossorigin="anonymous"></script>
+<script defer src="js/reports.js"></script>
+
+</body>
+</html>
