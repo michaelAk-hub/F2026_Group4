@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Account = require('../models/Account');
 const Reservation = require('../models/reservation');
 const Payment = require('../models/payment');
+const { logEvent } = require('../utils/logger');
 
 // The token has the account id. The reservation needs the user (driver) id.
 // (Same helper as in reservationController.js)
@@ -51,6 +52,7 @@ async function cancelReservation(req, res) {
     const removed = await Payment.deleteOne({ _id: payment._id, paymentStatus: 'Incomplete' });
     if (removed.deletedCount === 1) {
       await Reservation.deleteOne({ _id: reservation._id });
+      logEvent('reservation.cancelled', { reservationId: reservation._id, userId, refunded: false });
       return res.json({ message: 'Reservation cancelled. Nothing was charged.' });
     }
     // The payment changed while we worked: look again
@@ -92,6 +94,15 @@ async function cancelReservation(req, res) {
     await Reservation.updateOne({ _id: reservation._id }, { $set: { reservationStatus: previousStatus } });
     throw err; // the error handler sends the message
   }
+
+  logEvent('reservation.cancelled', { reservationId: reservation._id, userId, refunded: true });
+  logEvent('payment.refunded', {
+    reservationId: reservation._id,
+    paymentId: payment._id,
+    receiptId: payment.receiptId,
+    amount: refundAmount,
+    cardLast4: payment.cardLast4,
+  });
 
   res.json({
     message: 'Reservation cancelled. Your payment was refunded.',

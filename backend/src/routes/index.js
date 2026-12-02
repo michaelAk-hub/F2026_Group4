@@ -4,6 +4,9 @@ const authRoutes = require('./auth');
 
 const router = express.Router();
 
+// One log line for every request to the reservation and payment routes (Member 4, week 7)
+router.use(['/reservations', '/payments'], require('../middleware/requestLogger'));
+
 // /api/health
 router.use('/health', healthRoutes);
 

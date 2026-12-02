@@ -3,6 +3,7 @@ const Account = require('../models/Account');
 const ParkingSpot = require('../models/parkingSpot');
 const Reservation = require('../models/reservation');
 const Payment = require('../models/payment');
+const { logEvent } = require('../utils/logger');
 
 // Same price as the reservation page: 2 hours = €4.00
 const PRICE_PER_HOUR = 2;
@@ -119,6 +120,15 @@ async function createReservation(req, res) {
       return res.status(409).json({ message: 'This spot is already reserved for that time.' });
     }
 
+    logEvent('reservation.created', {
+      reservationId: reservation._id,
+      userId,
+      spotId: spot._id,
+      amount,
+      startTime: start,
+      endTime: end,
+    });
+
     res.status(201).json({
       message: 'Reservation created. Please pay to confirm it.',
       reservation: toJson(reservation, payment),
@@ -164,6 +174,8 @@ async function confirmReservation(req, res) {
     spot.spotStatus = 'Reserved';
     await spot.save();
   }
+
+  logEvent('reservation.confirmed', { reservationId: reservation._id, userId, paymentId: payment._id });
 
   res.json({ message: 'Reservation confirmed.', reservation: toJson(reservation, payment) });
 }

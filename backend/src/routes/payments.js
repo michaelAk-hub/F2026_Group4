@@ -1,6 +1,8 @@
 const express = require('express');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { payReservation } = require('../controllers/paymentController');
+const validate = require('../middleware/validate');
+const { payBody } = require('../validation/schemas');
 
 const router = express.Router();
 
@@ -8,6 +10,6 @@ const router = express.Router();
 router.use(requireAuth, requireRole('driver'));
 
 // /api/payments
-router.post('/', payReservation);
+router.post('/', validate(payBody), payReservation);
 
 module.exports = router;

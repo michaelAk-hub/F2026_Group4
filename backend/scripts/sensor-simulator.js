@@ -18,6 +18,7 @@ const {loadConfig} = require('../src/config/env');
 const config = loadConfig();
 const { connectDB } = require('../src/config/db');
 const Sensor = require('../src/models/sensor');
+require('../src/models/parkingSpot');
 
 const TICK_MS = parseInt(process.env.SIM_TICK_MS || '3000', 10); // how often a car may arrive/leave
 const HEARTBEAT_MS = parseInt(process.env.SIM_HEARTBEAT_MS || '30000', 10);
