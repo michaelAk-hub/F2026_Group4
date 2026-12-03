@@ -47,11 +47,14 @@ function fillProfileForm(user) {
   document.getElementById("paymentMethod").value = user.paymentMethod || "";
 }
 
-// write the error under each field (empty text = no error)
+// write the error under each field (empty text = no error).
+// aria-invalid tells screen readers which field is wrong (Week 8, WCAG 3.3.1).
 function showProfileErrors(errors) {
   var boxes = document.querySelectorAll("#profile-form .error");
   for (var i = 0; i < boxes.length; i++) {
-    boxes[i].textContent = errors[boxes[i].dataset.for] || "";
+    var field = boxes[i].dataset.for;
+    boxes[i].textContent = errors[field] || "";
+    document.getElementById(field).setAttribute("aria-invalid", errors[field] ? "true" : "false");
   }
 }
 

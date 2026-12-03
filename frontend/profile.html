@@ -31,18 +31,18 @@
             <h2>Personal details</h2>
             <div class="field">
               <label for="name">Full name</label>
-              <input id="name" type="text">
-              <p class="error" data-for="name"></p>
+              <input id="name" type="text" aria-describedby="name-error">
+              <p class="error" id="name-error" data-for="name"></p>
             </div>
             <div class="field">
               <label for="email">Email</label>
-              <input id="email" type="email">
-              <p class="error" data-for="email"></p>
+              <input id="email" type="email" aria-describedby="email-error">
+              <p class="error" id="email-error" data-for="email"></p>
             </div>
             <div class="field">
               <label for="carNumber">Car number</label>
-              <input id="carNumber" type="text" placeholder="ABC 123">
-              <p class="error" data-for="carNumber"></p>
+              <input id="carNumber" type="text" placeholder="ABC 123" aria-describedby="carNumber-error">
+              <p class="error" id="carNumber-error" data-for="carNumber"></p>
             </div>
           </section>
 
@@ -50,8 +50,8 @@
             <h2>Payment details</h2>
             <div class="field">
               <label for="paymentMethod">Payment method (optional)</label>
-              <input id="paymentMethod" type="text" placeholder="Visa ending 4242">
-              <p class="error" data-for="paymentMethod"></p>
+              <input id="paymentMethod" type="text" placeholder="Visa ending 4242" aria-describedby="paymentMethod-error">
+              <p class="error" id="paymentMethod-error" data-for="paymentMethod"></p>
             </div>
             <p class="note">Write only a short name, for example "Visa ending 4242".
               We never save your card number.</p>

@@ -130,6 +130,16 @@ describe("loading the profile", () => {
 });
 
 describe("saving the profile", () => {
+  test("a wrong field is marked with aria-invalid and linked to its error (Week 8)", () => {
+    profile.showProfileErrors({ email: "Enter a valid email address." });
+    const email = document.getElementById("email");
+    expect(email.getAttribute("aria-invalid")).toBe("true");
+    expect(email.getAttribute("aria-describedby")).toBe("email-error");
+    expect(document.getElementById("name").getAttribute("aria-invalid")).toBe("false");
+    profile.showProfileErrors({});
+    expect(email.getAttribute("aria-invalid")).toBe("false");
+  });
+
   test("wrong details show the errors and are not sent", async () => {
     profile.fillProfileForm(dataWith("carNumber", "12"));
     const saved = await profile.saveProfile();

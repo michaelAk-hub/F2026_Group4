@@ -120,6 +120,17 @@ describe("card validation, same rules as the server (RQ11)", () => {
 });
 
 describe("errors on the page", () => {
+  test("a wrong field is marked with aria-invalid and linked to its error (Week 8)", () => {
+    payment.showErrors({ cvv: "The CVV must be 3 or 4 digits." });
+    const cvv = document.getElementById("cvv");
+    expect(cvv.getAttribute("aria-invalid")).toBe("true");
+    expect(cvv.getAttribute("aria-describedby")).toBe("cvv-error");
+    expect(document.getElementById("cvv-error").textContent).toBe("The CVV must be 3 or 4 digits.");
+    expect(document.getElementById("cardNumber").getAttribute("aria-invalid")).toBe("false");
+    payment.showErrors({});
+    expect(cvv.getAttribute("aria-invalid")).toBe("false");
+  });
+
   test("each error is written under its field", () => {
     payment.showErrors({ cvv: "The CVV must be 3 or 4 digits." });
     expect(errorOf("cvv")).toBe("The CVV must be 3 or 4 digits.");

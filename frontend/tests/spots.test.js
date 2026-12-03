@@ -226,6 +226,69 @@ describe('+ RESERVE A SPOT button (Week 5)', () => {
   });
 });
 
+describe('keyboard and screen readers (Week 8, WCAG 2.1)', () => {
+  function press(spot, key) {
+    spot.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true }));
+  }
+
+  test('every spot can get the keyboard focus and is announced as a button', async () => {
+    await waitForRefresh();
+    const all = document.querySelectorAll('#map .spot');
+    expect(all.length).toBe(20);
+    for (let i = 0; i < all.length; i++) {
+      expect(all[i].tabIndex).toBe(0);
+      expect(all[i].getAttribute('role')).toBe('button');
+    }
+  });
+
+  test('Enter on a spot shows its details, like a click', () => {
+    spots.makeSpotsFocusable();
+    press(findSpot('05'), 'Enter');
+    expect(document.getElementById('detail-id').textContent).toBe('05');
+    expect(document.getElementById('detail-status').textContent).toBe('Reserved');
+  });
+
+  test('Space on a spot also shows its details, and the page does not scroll', () => {
+    spots.makeSpotsFocusable();
+    const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    findSpot('01').dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.getElementById('detail-id').textContent).toBe('01');
+  });
+
+  test('other keys do nothing', () => {
+    spots.makeSpotsFocusable();
+    press(findSpot('01'), 'a');
+    expect(document.getElementById('detail-info').hidden).toBe(true);
+  });
+
+  test('after the map is drawn again, the focus stays on the same spot', async () => {
+    await waitForRefresh();
+    findSpot('03').focus();
+    expect(document.activeElement.textContent).toBe('03');
+    drawSpots(exampleStatuses); // the old spots are removed, like map.js does every 2 seconds
+    await waitForRefresh();
+    expect(document.activeElement.textContent).toBe('03');
+    expect(document.activeElement.classList.contains('spot')).toBe(true);
+  });
+
+  test('if the user left the map, the redraw does not take the focus back', async () => {
+    await waitForRefresh();
+    findSpot('03').focus();
+    document.querySelector('#legend button').focus();
+    await waitForRefresh();
+    drawSpots(exampleStatuses);
+    await waitForRefresh();
+    expect(document.activeElement.classList.contains('spot')).toBe(false);
+  });
+
+  test('the chosen legend button is marked as pressed for screen readers', () => {
+    spots.filterSpots('occupied');
+    expect(document.querySelector('#legend button[data-status="occupied"]').getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('#legend button[data-status="all"]').getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
 test('dashboard loads js/spots.js after the map and calls setupSpots()', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
   expect(html.indexOf('js/spots.js')).toBeGreaterThan(html.indexOf('js/map.js'));

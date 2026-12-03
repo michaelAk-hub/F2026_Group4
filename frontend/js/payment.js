@@ -79,12 +79,14 @@ function validatePayment(data, today) {
   return { valid: Object.keys(errors).length === 0, errors: errors };
 }
 
-// write the error under each field (empty text = no error)
+// write the error under each field (empty text = no error).
+// aria-invalid tells screen readers which field is wrong (Week 8, WCAG 3.3.1).
 function showErrors(errors) {
   var boxes = document.querySelectorAll("#payment-form .error");
   for (var i = 0; i < boxes.length; i++) {
     var field = boxes[i].dataset.for;
     boxes[i].textContent = errors[field] || "";
+    document.getElementById(field).setAttribute("aria-invalid", errors[field] ? "true" : "false");
   }
 }
 

@@ -53,7 +53,7 @@
         <form id="violation-review-form">
           <div class="field">
             <label for="violation-note">Review note</label>
-            <textarea id="violation-note" rows="3" maxlength="500" required></textarea>
+            <textarea id="violation-note" rows="3" maxlength="500" required aria-describedby="violation-review-error"></textarea>
           </div>
 
           <p id="violation-review-error" class="error" role="alert"></p>
@@ -83,4 +83,4 @@
     setupViolations();
   </script>
 </body>
-</html>
+</html>
