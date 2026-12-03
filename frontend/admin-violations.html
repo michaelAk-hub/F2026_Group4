@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Violations review page - Stefania (Week 7, tests added in Week 8) -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -18,16 +19,18 @@
         <li><a href="admin.html">Admin</a></li>
         <li><a href="admin-sensors.html">Sensors</a></li>
         <li><a href="admin-violations.html" class="active" aria-current="page">Violations</a></li>
+        <li><a href="reports.html">Reports</a></li>
         <li><a href="login.html" onclick="logout(); return false;">Logout</a></li>
       </ul>
     </nav>
 
     <main class="content">
       <h1>Violations Review</h1>
+      <p class="subtitle">Resolve or dismiss the violations found by the sensors</p>
 
       <section class="box" aria-labelledby="open-violations-title">
         <h2 id="open-violations-title" tabindex="-1">Open violations</h2>
-        <p id="violations-status" role="status">Loading violations…</p>
+        <p id="violations-status" role="status">Loading violations...</p>
         <button id="retry-violations" class="filter-btn" type="button" hidden>Retry</button>
 
         <table id="violations-table" aria-labelledby="open-violations-title" hidden>
@@ -54,16 +57,30 @@
           </div>
 
           <p id="violation-review-error" class="error" role="alert"></p>
-          <button class="btn" type="submit" value="Resolved">Resolve</button>
-          <button class="filter-btn" type="submit" value="Dismissed">Dismiss</button>
-          <button id="cancel-review" class="filter-btn" type="button">Cancel</button>
+          <div class="review-buttons">
+            <button class="btn" id="resolve-violation" type="button">Resolve</button>
+            <button class="filter-btn" id="dismiss-violation" type="button">Dismiss</button>
+            <button class="filter-btn" id="cancel-review" type="button">Cancel</button>
+          </div>
         </form>
       </section>
     </main>
   </div>
 
+  <!-- the toasts (small messages) appear here -->
+  <div class="toast-area" id="toast-area" aria-live="polite"></div>
+
+  <!-- only a logged in administrator can stay on this page -->
   <script src="js/auth.js"></script>
+  <script>
+    requireRole("admin");
+  </script>
+
   <script src="js/api.js"></script>
+  <script src="js/toast.js"></script>
   <script src="js/admin-violations.js"></script>
+  <script>
+    setupViolations();
+  </script>
 </body>
-</html>
+</html>

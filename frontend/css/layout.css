@@ -568,3 +568,28 @@ body:has(a.active[href="reservation.html"]) select[size]:focus-visible {
   font-size: 1.2rem;
   cursor: pointer;
 }
+
+/* Week 8 - violations review page - Stefania */
+.field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  resize: vertical;
+}
+.field textarea:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.review-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.review-buttons .btn {
+  width: auto;
+  margin-top: 0;
+  padding: 10px 28px;
+}

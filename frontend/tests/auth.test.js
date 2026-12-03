@@ -108,3 +108,19 @@ describe('admin.html', () => {
     expect(logoutLink.getAttribute('onclick')).toContain('logout()');
   });
 });
+
+describe('admin-violations.html', () => {
+  test('loads js/auth.js and allows only admins', () => {
+    const html = loadPage('admin-violations.html');
+    expect(document.querySelector('script[src="js/auth.js"]')).not.toBeNull();
+    expect(html).toContain('requireRole("admin")');
+  });
+
+  test('has a Logout link that calls logout()', () => {
+    loadPage('admin-violations.html');
+    const links = document.querySelectorAll('.menu-links a');
+    const logoutLink = links[links.length - 1];
+    expect(logoutLink.textContent).toBe('Logout');
+    expect(logoutLink.getAttribute('onclick')).toContain('logout()');
+  });
+});
