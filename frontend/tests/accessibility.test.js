@@ -5,6 +5,7 @@
 // Each .html file of the frontend is loaded and checked for the basic rules
 // that Lighthouse also checks: language, title, one h1, a main part,
 // a label for every input and a name for every button and link.
+// Also: an aria-label only on elements that are allowed to have one.
 
 const fs = require("fs");
 const path = require("path");
@@ -94,6 +95,18 @@ for (let p = 0; p < pages.length; p++) {
       }
     });
 
+    test("aria-label is only used on elements that can have a name (Lighthouse: prohibited ARIA)", () => {
+      loadPage(page);
+      // a plain div or span has no role, so screen readers ignore its aria-label
+      const plain = ["DIV", "SPAN", "P", "B", "I", "SMALL", "LI", "UL", "OL"];
+      const named = document.querySelectorAll("[aria-label], [aria-labelledby]");
+      for (let i = 0; i < named.length; i++) {
+        if (plain.includes(named[i].tagName)) {
+          expect((named[i].id || named[i].className) + " role=" + named[i].getAttribute("role")).not.toBe((named[i].id || named[i].className) + " role=null");
+        }
+      }
+    });
+
     test("no id is used twice", () => {
       loadPage(page);
       const seen = {};
@@ -116,3 +129,25 @@ for (let p = 0; p < pages.length; p++) {
     });
   });
 }
+
+// the spots of the admin map are drawn later by admin-dashboard.js (Michalis),
+// so they are checked here after drawing them with example data
+test("admin map: every spot has a role, so its aria-label is read (Week 8)", () => {
+  loadPage("admin.html");
+  const dashboard = require("../js/admin-dashboard");
+  dashboard.applySnapshot({
+    total: 2,
+    counts: {},
+    spots: [
+      { id: "s1", location: "Lot A - Spot 01", status: "empty" },
+      { id: "s2", location: "Lot A - Spot 02", status: "reserved" }
+    ]
+  });
+  const tiles = document.querySelectorAll("#admin-map .spot");
+  expect(tiles.length).toBe(2);
+  for (let i = 0; i < tiles.length; i++) {
+    expect(tiles[i].getAttribute("role")).toBe("img");
+    expect(tiles[i].getAttribute("aria-label")).toContain("Spot");
+  }
+  expect(document.getElementById("admin-map").getAttribute("role")).toBe("group");
+});

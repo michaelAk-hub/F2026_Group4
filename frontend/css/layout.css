@@ -599,6 +599,10 @@ body:has(a.active[href="reservation.html"]) select[size]:focus-visible {
 .spot.reserved {
   color: var(--color-navy);
 }
+/* the spots on the admin map cannot be clicked, so no hand cursor there */
+#admin-map .spot {
+  cursor: default;
+}
 /* a spot reached with the Tab key gets a clear frame */
 .spot:focus-visible {
   outline: 4px dashed var(--color-navy);

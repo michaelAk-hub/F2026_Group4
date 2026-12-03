@@ -80,6 +80,7 @@ function renderMap(spots) {
       tile.textContent = spotNumber(spot.location);
       tile.title = "Spot " + spotNumber(spot.location) + ": " + spot.status;
       tile.setAttribute("aria-label", tile.title);
+      tile.setAttribute("role", "img"); // Week 8 (Stefania): a div needs a role before it can have an aria-label
       row.appendChild(tile);
     });
     map.appendChild(row);

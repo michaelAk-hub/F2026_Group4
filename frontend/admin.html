@@ -49,7 +49,8 @@
           <li><span class="reserved"></span>Reserved</li>
           <li><span class="unknown"></span>Unknown</li>
         </ul>
-        <div class="map" id="admin-map" aria-label="Parking map"></div>
+        <!-- Week 8 (Stefania): a div needs a role before it can have an aria-label -->
+        <div class="map" id="admin-map" role="group" aria-label="Parking map"></div>
       </section>
 
       <!-- revenue: loaded from the admin API every 30 seconds -->
