@@ -19,3 +19,52 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm test
+
+  # Week 8 (Michalis): the frontend tests run on every push too, not only on our laptops
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Jest tests (frontend/tests)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+      - name: Node tests (tests/frontend)
+        run: node --test tests/frontend/api.test.cjs tests/frontend/map.test.cjs tests/frontend/validators.test.js
+
+  # Week 8 (Michalis): the whole system in a real browser, see e2e/support/stack.js
+  e2e-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            e2e/package-lock.json
+      - name: Install the backend
+        working-directory: backend
+        run: npm ci
+      - name: Install the E2E tools and Chromium
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: End-to-end tests and traceability matrix check
+        working-directory: e2e
+        run: npm test
+      - name: Screenshots of failed E2E tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: e2e/test-results/
+          if-no-files-found: ignore

@@ -193,6 +193,23 @@ node scripts/seed-admin.js admin@parking.com Admin12345
 
 Then log in on `login.html` with that email and password; administrators are sent to `admin.html` (the admin dashboard).
 
+## End-to-end tests
+
+`e2e/` starts the whole system (in-memory MongoDB, an MQTT broker, the real backend on port 3000 and the
+frontend pages) and clicks through it in a headless Chromium browser: the driver journey (register, map, live
+sensor updates, reserve, pay, receipt, history, profile, log out) and the administrator journey (dashboard,
+violations, sensors, reports). Stop `npm start` first, because the tests need port 3000.
+
+```bash
+cd backend && npm install && cd ../e2e
+npm install
+npm test
+```
+
+The test report is in [docs/test-report-week8.md](docs/test-report-week8.md) and the requirements
+traceability matrix in [docs/traceability-matrix.md](docs/traceability-matrix.md). GitHub Actions runs the
+backend, frontend and end-to-end tests on every push to `main`.
+
 ## Branching and commit rules
 
 The instructor only accepts commits that are on `main`, so everyone commits directly to `main`. There is no `dev` branch.
