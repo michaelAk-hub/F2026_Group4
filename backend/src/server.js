@@ -1,5 +1,5 @@
-const app = require('./app');
 const { loadConfig } = require('./config/env');
+const app = require('./app');
 const { connectDB } = require('./config/db');
 const {startMqtt} = require('./services/mqttClient');
 const {sensorBackgroundCheck} = require('./services/sensorService');
