@@ -195,3 +195,22 @@ describe("my reservations page", () => {
     expect(message.hidden).toBe(true);
   });
 });
+
+// Week 9 (Stefania): the cross-browser test found my-reservations.html loading
+// js/history.js twice, which stops the page with "already been declared".
+describe("every page of the frontend", () => {
+  const all = fs.readdirSync(path.join(__dirname, "..")).filter((f) => f.endsWith(".html"));
+
+  test("no script file is loaded twice", () => {
+    for (let p = 0; p < all.length; p++) {
+      document.documentElement.innerHTML = fs.readFileSync(path.join(__dirname, "..", all[p]), "utf8");
+      const scripts = document.querySelectorAll("script[src]");
+      const seen = [];
+      for (let i = 0; i < scripts.length; i++) {
+        const src = scripts[i].getAttribute("src");
+        expect(all[p] + ": " + src + (seen.includes(src) ? " twice" : "")).toBe(all[p] + ": " + src);
+        seen.push(src);
+      }
+    }
+  });
+});

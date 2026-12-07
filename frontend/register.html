@@ -85,13 +85,12 @@
     </main>
   </div>
   <!-- Scripts (order matters): rules first, then helpers, then this page's code -->
+  <!-- Week 9 (Stefania): the scripts were loaded twice (the second time after </html>).
+       Only one request was sent thanks to registrationPending, but it was not valid HTML.
+       Now they are loaded once, like on login.html. -->
   <script src="js/validators.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/register.js"></script>
 </body>
 </html>
-
-<script src="js/validators.js"></script>
-<script src="js/common.js"></script>
-<script src="js/api.js"></script>
-<script src="js/register.js"></script>
