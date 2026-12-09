@@ -61,7 +61,7 @@
     }
   }
 
-  function addChart(canvasId, values, labels, color) {
+  function addChart(canvasId, values, labels, color, countAxis = false) {
     const chart = new Chart(document.getElementById(canvasId), {
       type: "bar",
       data: {
@@ -72,7 +72,13 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
+        scales: {
+          y: {
+            beginAtZero: true,
+            // Reservation and violation counts are whole numbers.
+            ticks: countAxis ? { precision: 0 } : {}
+          }
+        }
       }
     });
 
@@ -93,9 +99,9 @@
     chartPanel.hidden = false;
 
     try {
-      addChart("usage-chart", buckets.map(bucket => bucket.usage), labels, "#1558d6");
+      addChart("usage-chart", buckets.map(bucket => bucket.usage), labels, "#1558d6", true);
       addChart("revenue-chart", buckets.map(bucket => bucket.revenue), labels, "#2e7d32");
-      addChart("violations-chart", buckets.map(bucket => bucket.violations), labels, "#c62828");
+      addChart("violations-chart", buckets.map(bucket => bucket.violations), labels, "#c62828", true);
       return true;
     } catch {
       clearCharts();
