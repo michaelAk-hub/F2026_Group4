@@ -58,7 +58,7 @@ function checkPortIsFree(port) {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
     server.once('error', () => reject(new Error(
-      `Port ${port} is already in use. Stop the running backend (npm start) before the E2E tests.`)));
+      `Port ${port} is already in use. Stop the program that uses it (for example the backend started with npm start) and try again.`)));
     server.listen(port, () => server.close(resolve));
   });
 }
@@ -120,8 +120,11 @@ async function api(method, urlPath, { token, body } = {}) {
   return { status: res.status, data };
 }
 
-async function startStack() {
+// options.webPort: a fixed port for the frontend (the demo uses 5500), otherwise a free one
+// options.spots: how many parking spots seed-sensors.js creates (default 5)
+async function startStack(options = {}) {
   await checkPortIsFree(API_PORT);
+  if (options.webPort) await checkPortIsFree(options.webPort);
 
   // 1. database
   const mongo = await MongoMemoryServer.create();
@@ -191,7 +194,7 @@ async function startStack() {
 
     // 4. seed data with the team's own scripts
     await runScript('scripts/seed-admin.js', [ADMIN.email, ADMIN.password], env);
-    await runScript('scripts/seed-sensors.js', ['5'], env);
+    await runScript('scripts/seed-sensors.js', [String(options.spots || 5)], env);
 
     const login = await api('POST', '/auth/login', { body: ADMIN });
     const sensors = await api('GET', '/sensors', { token: login.data.token });
@@ -208,10 +211,10 @@ async function startStack() {
     await waitFor(async () => {
       const spots = await api('GET', '/spots', { token: login.data.token });
       return spots.status === 200 && spots.data.spots.every((s) => s.status === 'empty');
-    }, 'all 5 spots to be empty');
+    }, 'all spots to be empty');
 
     // 6. frontend
-    const webPort = await freePort();
+    const webPort = options.webPort || await freePort();
     stack.web = await startWebServer(webPort);
     stack.webUrl = `http://localhost:${webPort}`;
     return stack;

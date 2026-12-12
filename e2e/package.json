@@ -4,7 +4,8 @@
   "private": true,
   "description": "End-to-end browser tests for the Smart Parking system (Member 5, week 8)",
   "scripts": {
-    "test": "node --test --test-concurrency=1 tests/driver.e2e.test.js tests/admin.e2e.test.js tests/traceability.test.js"
+    "test": "node --test --test-concurrency=1 tests/driver.e2e.test.js tests/admin.e2e.test.js tests/demo-rehearsal.e2e.test.js tests/traceability.test.js",
+    "demo": "node demo.js"
   },
   "devDependencies": {
     "aedes": "1.1.3",

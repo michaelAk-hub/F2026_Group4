@@ -210,6 +210,13 @@ The test report is in [docs/test-report-week8.md](docs/test-report-week8.md) and
 traceability matrix in [docs/traceability-matrix.md](docs/traceability-matrix.md). GitHub Actions runs the
 backend, frontend and end-to-end tests on every push to `main`.
 
+## Demo and final submission
+
+`npm run demo` in `e2e/` starts the whole system with 10 spots and demo accounts, with no MongoDB, Mosquitto or
+`.env` needed. Open http://localhost:5500/login.html and type `park 4`, `leave 4`, `offline 9` or `status` in
+the terminal to play the sensors. `release/package-deliverables.js` makes the submission zip from the `v1.0`
+tag. Both are explained in [docs/submission-checklist.md](docs/submission-checklist.md).
+
 ## Branching and commit rules
 
 The instructor only accepts commits that are on `main`, so everyone commits directly to `main`. There is no `dev` branch.

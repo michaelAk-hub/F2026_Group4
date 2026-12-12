@@ -1,4 +1,4 @@
-// Checks that docs/traceability-matrix.md is complete and matches the code (Member 5, week 8).
+// Checks that docs/traceability-matrix.md is complete and matches the code (Member 5, weeks 8-9).
 // TC-MK98 checks the real matrix; TC-MK99 proves the checker really finds mistakes.
 // No browser and no server are needed, so this runs in under a second.
 const { describe, it } = require('node:test');
@@ -8,13 +8,13 @@ const path = require('path');
 const { expandRqs, parseMatrix, parseE2eTests, checkMatrix, ROOT } = require('../support/traceability');
 
 const MATRIX = fs.readFileSync(path.join(ROOT, 'docs', 'traceability-matrix.md'), 'utf8');
-const E2E_TESTS = ['driver.e2e.test.js', 'admin.e2e.test.js']
+const E2E_TESTS = ['driver.e2e.test.js', 'admin.e2e.test.js', 'demo-rehearsal.e2e.test.js']
   .flatMap((file) => parseE2eTests(fs.readFileSync(path.join(__dirname, file), 'utf8')));
 
 describe('Traceability matrix', () => {
   it('TC-MK98: the matrix lists RQ01-RQ36 once, every named file exists, and it matches the E2E test tags', () => {
     assert.equal(parseMatrix(MATRIX).length, 36);
-    assert.equal(E2E_TESTS.length, 17, 'TC-MK81 to TC-MK97');
+    assert.equal(E2E_TESTS.length, 21, 'TC-MK81 to TC-MK97 and TC-MK100 to TC-MK103');
     assert.deepEqual(checkMatrix(MATRIX, E2E_TESTS), []);
   });
 
@@ -25,7 +25,7 @@ describe('Traceability matrix', () => {
     const broken = [
       [MATRIX.replace(/^\| RQ21 \|.*\n/m, ''), 'RQ21 is missing from the matrix'],
       [MATRIX.replace('`backend/tests/reports.test.js`', '`backend/tests/report.test.js`'), 'RQ20: backend/tests/report.test.js does not exist'],
-      [MATRIX.replace('| TC-MK95 | Covered |', '| TC-MK95 | Done |'), 'RQ20: unknown status "Done"'],
+      [MATRIX.replace('| TC-MK95, TC-MK102 | Covered |', '| TC-MK95, TC-MK102 | Done |'), 'RQ20: unknown status "Done"'],
       [MATRIX.replace('| TC-MK87 | Covered |', '| TC-MK88 | Covered |'), 'TC-MK87 tests RQ13 but the RQ13 row does not list it'],
     ];
     for (const [text, problem] of broken) {
