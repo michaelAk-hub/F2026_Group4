@@ -1,0 +1,10 @@
+{
+  "name": "smart-parking-release",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds and checks the final submission package (Member 5, week 9)",
+  "scripts": {
+    "package": "node package-deliverables.js",
+    "test": "node --test tests/package.test.js"
+  }
+}

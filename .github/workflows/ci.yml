@@ -58,7 +58,7 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: End-to-end tests and traceability matrix check
+      - name: End-to-end tests, demo rehearsal and traceability matrix check
         working-directory: e2e
         run: npm test
       - name: Screenshots of failed E2E tests
@@ -68,3 +68,15 @@ jobs:
           name: e2e-screenshots
           path: e2e/test-results/
           if-no-files-found: ignore
+
+  # Week 9 (Michalis): the tool that makes the final submission zip, see release/package-deliverables.js
+  release-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Submission package tests
+        working-directory: release
+        run: npm test
