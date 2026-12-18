@@ -608,3 +608,23 @@ body:has(a.active[href="reservation.html"]) select[size]:focus-visible {
   outline: 4px dashed var(--color-navy);
   outline-offset: -6px;
 }
+
+/* Help page (Week 10): one question per line, click to open the answer */
+.help-question {
+  border-top: 1px solid #e3e7f0;
+  padding: 12px 0;
+}
+.help-question summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.help-question p {
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+/* the search and the role hide sections and questions */
+.help-section[hidden],
+.help-question[hidden] {
+  display: none;
+}

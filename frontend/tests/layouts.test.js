@@ -35,11 +35,13 @@ for (let i = 0; i < pages.length; i++) {
       expect(document.querySelector(".sidebar .menu-links")).not.toBeNull();
     });
 
-    test("menu has 5 links: Profile and then Logout at the end", () => {
+    // Week 10: Help was added before Logout
+    test("menu has 6 links: Profile, Help and then Logout at the end", () => {
       const links = document.querySelectorAll(".menu-links a");
-      expect(links.length).toBe(5);
+      expect(links.length).toBe(6);
       expect(links[3].getAttribute("href")).toBe("profile.html");
-      expect(links[4].textContent).toBe("Logout");
+      expect(links[4].getAttribute("href")).toBe("help.html");
+      expect(links[5].textContent).toBe("Logout");
     });
 
     test("all menu links go to pages that exist", () => {
@@ -212,5 +214,26 @@ describe("every page of the frontend", () => {
         seen.push(src);
       }
     }
+  });
+});
+
+// Week 10 (Stefania): every page with a menu has a Help link, and the login page too
+describe("Help link", () => {
+  const all = fs.readdirSync(path.join(__dirname, "..")).filter((f) => f.endsWith(".html"));
+
+  test("every page with a sidebar links to help.html", () => {
+    for (let p = 0; p < all.length; p++) {
+      document.documentElement.innerHTML = fs.readFileSync(path.join(__dirname, "..", all[p]), "utf8");
+      if (document.querySelector(".sidebar") === null || all[p] === "help.html") {
+        continue;
+      }
+      const help = document.querySelector('.menu-links a[href="help.html"]');
+      expect(all[p] + ": " + (help ? help.textContent : "no Help link")).toBe(all[p] + ": Help");
+    }
+  });
+
+  test("the login page links to help.html", () => {
+    loadPage("login.html");
+    expect(document.querySelector('a[href="help.html"]')).not.toBeNull();
   });
 });

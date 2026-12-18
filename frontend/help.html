@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- Help page - Stefania (Week 10) -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help - Smart Parking</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar">
+      <div class="brand-name"><span class="logo">P</span><span>SMART PARKING<small>MANAGEMENT SYSTEM</small></span></div>
+      <!-- help.js puts the right links here (driver, administrator or not logged in) -->
+      <ul class="menu-links" id="help-menu">
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </nav>
+
+    <main class="content">
+      <h1>Help</h1>
+      <p class="subtitle">Answers to the most common questions</p>
+
+      <section class="box">
+        <div class="field">
+          <label for="help-search">Search the questions</label>
+          <input id="help-search" type="search" placeholder="for example: payment" aria-describedby="help-search-result">
+        </div>
+        <p class="note" id="help-search-result" role="status"></p>
+      </section>
+
+      <!-- questions for drivers -->
+      <section class="box help-section" id="driver-help">
+        <h2>For drivers</h2>
+
+        <details class="help-question">
+          <summary>How do I reserve a parking spot?</summary>
+          <p>Go to the Dashboard and click a green (Empty) spot on the map. Its details open on the right.
+            Click Reserve, choose the date, the start time and the end time, and continue to the payment.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>What do the colours on the map mean?</summary>
+          <p>Green means Empty, red means Occupied, orange means Reserved and grey means Unknown.
+            Unknown means that the sensor of the spot stopped sending its status.
+            Click a colour in the legend to see only the spots with that status.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>How much does parking cost?</summary>
+          <p>Parking costs €2 per hour, so 2 hours cost €4.00. A reservation must be at least 15 minutes
+            and at most 24 hours. The price is shown before you pay.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>How long do I have to pay?</summary>
+          <p>You have 15 minutes to pay after you reserve. If you do not pay in time, the reservation is
+            deleted and the time is free for other drivers again.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>Why was my card not accepted?</summary>
+          <p>The payment form tells you what is wrong: the name on the card is missing, the card number
+            is not valid, the expiry date is not written as MM/YY, the card has expired, or the CVV is not
+            3 or 4 digits. Correct the field with the red message and try again.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>Where can I see my reservations and receipts?</summary>
+          <p>Open My Reservations. You can show all of them or only the upcoming, completed or cancelled
+            ones, and sort them by date. After you pay, the receipt page shows your receipt number.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>How do I change my car number or email?</summary>
+          <p>Open Profile, change the details and click Save changes. A green message tells you that the
+            profile was saved. We never save your card number.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>Can I use the map with the keyboard?</summary>
+          <p>Yes. Press Tab to move to a spot and press Enter or Space to open its details.</p>
+        </details>
+      </section>
+
+      <!-- questions for administrators -->
+      <section class="box help-section" id="admin-help">
+        <h2>For administrators</h2>
+
+        <details class="help-question">
+          <summary>What does the administrator dashboard show?</summary>
+          <p>The Admin page shows the live parking map, how many spots are empty, occupied, reserved or
+            unknown, the revenue and the latest payments.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>How do I add or change a sensor?</summary>
+          <p>Open Sensors and click Add sensor. Choose the parking spot, write the latitude and longitude
+            and click Save sensor.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>How do I review a violation?</summary>
+          <p>Open Violations and click Review next to a violation. Write a note and click Resolve or
+            Dismiss. The note is needed, so the decision is always explained.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>How do I see the reports?</summary>
+          <p>Open Reports and choose Daily, Weekly or Monthly. The page shows the parking usage, the
+            revenue and the violations of that period.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>Why is a spot shown as Unknown?</summary>
+          <p>Its sensor stopped sending the status. Check the sensor on the Sensors page.</p>
+        </details>
+      </section>
+
+      <!-- questions for everyone -->
+      <section class="box help-section" id="account-help">
+        <h2>Your account</h2>
+
+        <details class="help-question">
+          <summary>How do I create an account?</summary>
+          <p>On the login page click Register here. Fill in your full name, email, password (twice) and
+            car number, and click Register.</p>
+        </details>
+
+        <details class="help-question">
+          <summary>Why was I sent back to the login page?</summary>
+          <p>For your safety you are logged out after 1 hour, so please log in again. You are also sent
+            back if you open a page that is not for your account, for example an administrator page.</p>
+        </details>
+      </section>
+
+      <p class="note">If you still need help, please contact the parking administrator.</p>
+    </main>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/help.js"></script>
+  <script>
+    setupHelp();
+  </script>
+</body>
+</html>
