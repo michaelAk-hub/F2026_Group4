@@ -1,4 +1,5 @@
 // Cross-browser tests of the frontend - Stefania (Week 9). TC-S45 to TC-S52.
+// Week 10: the Help page was added to the pages, and TC-S59 tests it.
 // The same checks run in 3 browser engines (RQ34):
 //   chromium = Chrome and Microsoft Edge
 //   firefox  = Mozilla Firefox
@@ -23,6 +24,7 @@ const PAGES = [
   ['dashboard.html', 'driver'], ['reservation.html?spotId=spot01', 'driver'], ['receipt.html', 'driver'],
   ['my-reservations.html', 'driver'], ['profile.html', 'driver'],
   ['admin.html', 'admin'], ['admin-sensors.html', 'admin'], ['admin-violations.html', 'admin'], ['reports.html', 'admin'],
+  ['help.html', null], ['help.html', 'driver'], ['help.html', 'admin'],
 ];
 
 // reports.html loads Chart.js from a CDN. The test gives the browser the local copy
@@ -220,6 +222,32 @@ for (const name of BROWSERS) {
       await page.waitForTimeout(1500); // a second request would arrive in this time
       const sent = system.data.calls.filter((c) => c.route === 'POST /api/auth/register');
       assert.equal(sent.length, 1, 'the register form was sent ' + sent.length + ' times');
+    });
+
+    it('TC-S59: the Help page opens from the login page, the search works and an answer opens (RQ27)', async () => {
+      await openAs('login.html', null);
+      await page.click('a[href="help.html"]');
+      await page.waitForSelector('#help-search');
+      assert.equal((await page.textContent('h1')).trim(), 'Help');
+
+      // not logged in: the menu offers Login and Register
+      const menu = await page.$$eval('#help-menu a', (links) => links.map((a) => a.textContent));
+      assert.deepEqual(menu, ['Login', 'Register', 'Help']);
+
+      // the search box hides the other questions
+      await page.fill('#help-search', 'keyboard');
+      assert.equal(await page.locator('.help-question:visible').count(), 1);
+      assert.equal((await page.textContent('#help-search-result')).trim(), '1 question found.');
+
+      // click the question: the answer opens
+      await page.click('.help-question:visible summary');
+      assert.equal(await page.isVisible('.help-question[open] p'), true, 'the answer did not open');
+
+      // a driver sees the driver menu and not the administrator questions
+      await openAs('help.html', 'driver');
+      await page.waitForSelector('#help-menu a.active');
+      assert.equal(await page.isVisible('#admin-help'), false);
+      assert.equal(await page.isVisible('#driver-help'), true);
     });
   });
 }
