@@ -45,5 +45,8 @@
     "@parcel/watcher@2.6.0": true,
     "mongodb-memory-server@11.3.0": true,
     "unrs-resolver@1.12.2": true
-  }
+  },
+  "seed": "node scripts/seed.js",
+  "seed:sensors": "node scripts/seed-sensors.js",
+  "simulator": "node scripts/sensor-simulator.js"
 }
