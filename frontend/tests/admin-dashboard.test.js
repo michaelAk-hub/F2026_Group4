@@ -149,7 +149,7 @@ test('TC-MK68: the revenue is loaded with the admin token; an error is shown in 
 
 test('TC-MK69: admin.html loads the dashboard after api.js and still allows only admins (RQ24)', () => {
   const scripts = [...document.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
-  expect(scripts).toEqual(['js/auth.js', 'js/api.js', 'js/admin-dashboard.js']);
+  expect(scripts).toEqual(['js/auth.js', 'js/api.js', 'js/admin-dashboard.js', 'js/sidebar.js']);
   expect(html).toContain('requireRole("admin")');
   expect(html).toContain('startAdminDashboard()');
 });

@@ -221,10 +221,14 @@ reserveButton.addEventListener("click", async function () {
     form.dataset.paymentId = result.reservation.paymentId;
 
     bookingTimes.hidden = true;
+    reserveButton.hidden = true;
     reserveButton.textContent = "Reservation created";
 
-    reserveButton.textContent = "Reservation created";
-    reservationMessage.textContent = result.message;
+    // Display the created state as read-only text, not a second action button.
+    const createdLabel = document.createElement("strong");
+    createdLabel.textContent = "Reservation created";
+    reservationMessage.replaceChildren(createdLabel, " Please pay to confirm it.");
+    document.getElementById("cardName").focus({ preventScroll: true });
   } catch (error) {
     reservationMessage.textContent = error.message;
     reserveButton.disabled = false;

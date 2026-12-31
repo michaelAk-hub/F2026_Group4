@@ -4,7 +4,7 @@
 /* whole page: navy menu on the left, content on the right */
 .app {
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: var(--sidebar-width, clamp(168px, 23vw, 230px)) minmax(0, 1fr);
   min-height: 100vh;
   background: #f4f7fc;
 }
@@ -15,6 +15,9 @@
   flex-direction: column;
   background: var(--color-navy);
   padding: 24px 16px;
+  position: relative;
+  min-width: 0;
+  container-type: inline-size;
 }
 .sidebar .brand-name {
   color: white;
@@ -50,7 +53,9 @@
 
 /* page content */
 .content {
-  padding: 28px 32px;
+  padding: 28px clamp(14px, 3vw, 32px);
+  min-width: 0;
+  container-type: inline-size;
 }
 
 /* title on the left, button on the right */
@@ -644,4 +649,157 @@ body:has(a.active[href="reservation.html"]) select[size]:focus-visible {
 .help-section[hidden],
 .help-question[hidden] {
   display: none;
+}
+
+/* Adjustable sidebar: branding and full link labels stay visible. */
+.sidebar .logo {
+  flex: 0 0 44px;
+}
+.sidebar .brand-name > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sidebar .menu-links a {
+  overflow-wrap: anywhere;
+}
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+.sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  top: 100px;
+  right: 2px;
+  width: 3px;
+  height: 38px;
+  border-radius: 4px;
+  background: #a9b6d3;
+}
+.sidebar-resizer:hover,
+.sidebar-resizer:focus-visible,
+.sidebar-resizing .sidebar-resizer {
+  background: rgba(255, 255, 255, 0.2);
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+.sidebar-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* The logo sits above the full brand text at the narrowest widths. */
+@container (max-width: 160px) {
+  .sidebar .brand-name {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sidebar .brand-name > span:last-child {
+    overflow-wrap: normal;
+  }
+  .sidebar .menu-links a {
+    padding: 12px 8px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Once a hold is created, show just the status message, not a disabled button. */
+#create-reservation[hidden] {
+  display: none;
+}
+#reservation-message {
+  margin: 0;
+  text-align: center;
+  line-height: 1.5;
+}
+#reservation-message:not(:empty) {
+  padding: 14px 20px;
+}
+#reservation-message strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Reflow the content based on the space remaining beside the sidebar. */
+.content .two-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ticket-spot {
+  flex-shrink: 0;
+}
+.content .legend,
+.content .filters,
+.content .page-title {
+  flex-wrap: wrap;
+}
+.content .box {
+  min-width: 0;
+}
+.content .box:has(table) {
+  overflow-x: auto;
+}
+@container (max-width: 700px) {
+  .content > .two-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .content .numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .content .map {
+    overflow-x: auto;
+  }
+  .content .parking-row,
+  .content .driving-lane {
+    min-width: 300px;
+  }
+}
+@container (max-width: 360px) {
+  .content .box {
+    padding: 16px;
+  }
+  .content .ticket-details {
+    padding: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .content .ticket-top,
+  .content .ticket-total {
+    padding: 16px;
+  }
+  .content .report-range,
+  .content .form-buttons {
+    flex-wrap: wrap;
+  }
+}
+/* At phone-sized widths, place the full menu above the page instead of
+   leaving too little room for the forms. No links are hidden. */
+@media (max-width: 520px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .sidebar {
+    padding: 14px 16px;
+  }
+  .sidebar .brand-name {
+    margin-bottom: 12px;
+  }
+  .sidebar .menu-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sidebar .menu-links li:last-child {
+    margin-top: 0;
+  }
+  .sidebar .menu-links a {
+    padding: 9px 10px;
+  }
+  .sidebar-resizer {
+    display: none;
+  }
 }
