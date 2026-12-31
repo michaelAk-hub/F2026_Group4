@@ -1,155 +1,226 @@
-// Week 5: Filter the reservations table by status.
+// UC06 and UC12. The API returns only the signed-in driver's bookings.
 const filters = document.getElementById("filters");
 const tableBody = document.querySelector("#reservations-table tbody");
+const dateSort = document.getElementById("date-sort");
+const emptyMessage = document.getElementById("empty-message");
+let currentToast;
+let filterChange = 0;
+const cancelDialog = document.getElementById("cancel-dialog");
+const token = localStorage.getItem("token");
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
+const timeFormat = new Intl.DateTimeFormat("en-GB", { timeStyle: "short" });
 
-function filterReservations(selectedButton) {
-  const selectedStatus = selectedButton.textContent.trim();
+let bookings = [];
+let selectedStatus = "All";
+let pendingCancel = null;
+let busy = null;
+let loaded = false;
 
-  for (const button of filters.querySelectorAll("button")) {
-    const isSelected = button === selectedButton;
-    button.classList.toggle("active", isSelected);
-    button.setAttribute("aria-pressed", String(isSelected));
+function formatSpotLabel(location) {
+  if (typeof location !== "string" || !location.trim()) return "Unknown spot";
+  const match = location.match(/ - Spot (\d+)$/);
+  return match ? match[1] : location;
+}
+
+function statusOf(booking) {
+  if (booking.reservationStatus === "Unpaid" && booking.payment?.paymentStatus === "Complete") {
+    return "Awaiting confirmation";
+  }
+  if (booking.reservationStatus !== "Paid") return booking.reservationStatus;
+  if (Date.now() < booking.start) return "Upcoming";
+  return Date.now() < booking.end ? "In progress" : "Completed";
+}
+
+function canCancel(booking) {
+  return booking._id && booking.start > Date.now() &&
+    ["Paid", "Unpaid"].includes(booking.reservationStatus);
+}
+
+function showNotice(text = "", failed = false) {
+  if (currentToast) hideToast(currentToast);
+  currentToast = text ? showToast(text, failed ? "error" : "success") : null;
+}
+
+function action(cell, label, booking, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "filter-btn";
+  button.textContent = busy === booking && label === booking.actionLabel
+    ? (label === "Cancel" ? "Cancelling…" : "Confirming…") : label;
+  button.disabled = Boolean(busy);
+  button.setAttribute("aria-label", label + " reservation for " + booking.description);
+  button.addEventListener("click", handler);
+  cell.append(button);
+}
+
+function renderHistory() {
+  if (!loaded) return;
+  tableBody.replaceChildren();
+  // Compare timestamps, including the time of day, rather than formatted date strings.
+  const order = dateSort.value === "oldest" ? 1 : -1;
+  bookings.sort((a, b) => order * (a.start - b.start));
+
+  for (const booking of bookings) {
+    const status = statusOf(booking);
+    if (selectedStatus !== "All" && status !== selectedStatus) continue;
+
+    const row = tableBody.insertRow();
+    const spot = row.insertCell();
+    spot.textContent = formatSpotLabel(booking.parkingSpotID?.spotLocation);
+    spot.title = booking.parkingSpotID?.spotLocation || "";
+    row.insertCell().textContent = booking.date;
+    row.insertCell().textContent = booking.time;
+
+    const amount = row.insertCell();
+    const value = booking.payment?.paymentAmount;
+    amount.textContent = typeof value === "number" ? "€" + value.toFixed(2) : "—";
+    if (booking.payment?.paymentStatus === "Refunded") {
+      const refunded = document.createElement("small");
+      refunded.textContent = "Refunded";
+      amount.append(refunded);
+    }
+
+    const cell = row.insertCell();
+    const label = document.createElement("span");
+    label.textContent = status;
+    cell.append(label);
+    if (status === "Awaiting confirmation" && booking._id && booking.end > Date.now()) {
+      action(cell, "Confirm", booking, () => submitAction(booking, false));
+    }
+    if (canCancel(booking)) {
+      action(cell, "Cancel", booking, () => askToCancel(booking));
+    }
   }
 
-  for (const row of tableBody.rows) {
-    const rowStatus = row.cells[4].textContent.trim();
-    row.hidden = selectedStatus !== "All" && rowStatus !== selectedStatus;
-  }
+  emptyMessage.hidden = tableBody.rows.length > 0;
+  emptyMessage.textContent = bookings.length === 0
+    ? "You have no reservations yet."
+    : "No " + selectedStatus.toLowerCase() + " reservations.";
 }
 
 for (const button of filters.querySelectorAll("button")) {
-  button.addEventListener("click", () => filterReservations(button));
+  button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+  button.addEventListener("click", () => {
+    for (const other of filters.querySelectorAll("button")) {
+      other.classList.toggle("active", other === button);
+      other.setAttribute("aria-pressed", String(other === button));
+    }
+    filterChange++;
+    selectedStatus = button.textContent.trim();
+    showNotice();
+    renderHistory();
+  });
 }
 
-filterReservations(filters.querySelector(".active"));
-const dateSort = document.getElementById("date-sort");
+dateSort.addEventListener("change", renderHistory);
 
-function sortReservationsByDate() {
-  const rows = Array.from(tableBody.rows);
+function askToCancel(booking) {
+  if (!canCancel(booking)) {
+    renderHistory();
+    showNotice("This reservation has already started.", true);
+    return;
+  }
+  showNotice();
+  pendingCancel = booking;
+  document.getElementById("cancel-details").textContent = booking.description;
+  const paid = booking.reservationStatus === "Paid" || booking.payment?.paymentStatus === "Complete";
+  document.getElementById("cancel-effect").textContent = paid
+    ? "Your full payment will be refunded. The booking will stay in your history."
+    : "This unpaid booking will be removed. Nothing will be charged.";
+  cancelDialog.returnValue = "";
+  cancelDialog.showModal();
+}
 
-  // The second cell in each row contains the reservation date.
-  rows.sort((rowA, rowB) => {
-    const dateA = Date.parse(rowA.cells[1].textContent.trim());
-    const dateB = Date.parse(rowB.cells[1].textContent.trim());
+cancelDialog.addEventListener("close", () => {
+  const booking = pendingCancel;
+  pendingCancel = null;
+  if (booking && cancelDialog.returnValue === "cancel-booking") {
+    submitAction(booking, true);
+  }
+});
 
-    if (dateSort.value === "oldest") {
-      return dateA - dateB;
+async function submitAction(booking, cancel) {
+  if (busy) return;
+  // The start time may have passed while the confirmation dialog was open.
+  if (cancel && !canCancel(booking)) {
+    renderHistory();
+    showNotice("This reservation has already started.", true);
+    return;
+  }
+  if (localStorage.getItem("token") !== token) {
+    window.location.reload();
+    return;
+  }
+  const filterAtClick = filterChange;
+  busy = booking;
+  booking.actionLabel = cancel ? "Cancel" : "Confirm";
+  renderHistory();
+  showNotice();
+  tableBody.setAttribute("aria-busy", "true");
+  const path = "/reservations/" + encodeURIComponent(booking._id);
+  let result;
+  try {
+    if (cancel) {
+      const response = await requestApi("DELETE", path, undefined, token);
+      if (response.refund) {
+        booking.reservationStatus = "Cancelled";
+        booking.payment = { ...booking.payment, paymentStatus: "Refunded",
+          paymentAmount: response.refund.amount };
+        result = "Reservation cancelled. Refund recorded: €" + response.refund.amount.toFixed(2) + ".";
+      } else {
+        // UC12 removes unpaid holds. A deleted record must not reappear after reload.
+        bookings = bookings.filter(item => item !== booking);
+        result = "Unpaid reservation cancelled. Nothing was charged.";
+      }
+    } else {
+      // Recovery after a successful payment and a lost confirmation. Never pay again.
+      const response = await postToApi(path + "/confirm", {}, token);
+      booking.reservationStatus = response.reservation.status;
+      result = "Reservation confirmed. No additional payment was taken.";
     }
-    return dateB - dateA;
-  });
-
-  // Move the existing rows so the active status filter still applies.
-  for (const row of rows) {
-    tableBody.appendChild(row);
+    if (filterChange === filterAtClick) showNotice(result);
+  } catch (error) {
+    if (filterChange === filterAtClick) showNotice(error.message + " Refresh to check the latest status.", true);
+  } finally {
+    busy = null;
+    delete booking.actionLabel;
+    renderHistory();
+    tableBody.setAttribute("aria-busy", "false");
+    if (document.activeElement === document.body) filters.querySelector(".active").focus();
   }
 }
-
-dateSort.addEventListener("change", sortReservationsByDate);
-sortReservationsByDate();
 
 async function showMyHistory() {
-  const message = document.getElementById("empty-message");
-  message.hidden = false;
-  message.textContent = "Loading your reservation history…";
-
+  emptyMessage.hidden = false;
+  emptyMessage.textContent = "Loading your reservation history…";
   try {
-    const { reservations, payments } = await loadMyHistory();
-
-    // Accept a list directly or a response containing a reservations list.
-    const list = Array.isArray(reservations)
-      ? reservations
-      : reservations?.reservations;
-
-    if (!Array.isArray(list)) {
-      throw new Error("Unexpected reservation history format.");
-    }
-
-    tableBody.replaceChildren();
-
-if (list.length === 0) {
-  message.textContent = "You have no reservations yet.";
-  return;
-}
-
-const paymentList = Array.isArray(payments) ? payments : payments?.payments;
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit", month: "short", year: "numeric"
-});
-const timeFormat = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit", minute: "2-digit"
-});
-const now = new Date();
-
-for (const reservation of list) {
-  const start = new Date(reservation.reservationStartTime);
-  const end = new Date(reservation.reservationEndTime);
-
-  // The API may send the payment details or an ID linking to the payment list.
-  const paymentRef = reservation.paymentID;
-  const paymentId = paymentRef?._id ?? paymentRef;
-  const payment = paymentList?.find(item => item._id === paymentId) ?? paymentRef;
-  const amount = typeof payment?.paymentAmount === "number"
-    ? `€${payment.paymentAmount.toFixed(2)}`
-    : "—";
-
-  // Paid and Unpaid describe payment. The dates tell us when parking takes place.
-  let status = reservation.reservationStatus;
-  if (status === "Paid") {
-    if (now < start) status = "Upcoming";
-    else if (now < end) status = "In progress";
-    else status = "Completed";
-  }
-
-  addHistoryRow(
-    formatSpotLabel(reservation.parkingSpotID?.spotLocation),
-    dateFormat.format(start),
-    `${timeFormat.format(start)} - ${timeFormat.format(end)}`,
-    amount,
-    status
-  );
-}
-
-// Apply the driver's current choices to the newly loaded rows.
-sortReservationsByDate();
-filterReservations(filters.querySelector(".active"));
-message.hidden = true;
+    if (!token) throw new Error("Please sign in.");
+    const [reservations, payments] = await Promise.all([
+      getFromApi("/reservations/mine", token),
+      getFromApi("/payments/mine", token)
+    ]);
+    const list = Array.isArray(reservations) ? reservations : reservations.reservations;
+    const paymentList = Array.isArray(payments) ? payments : payments.payments;
+    const byId = new Map(paymentList.map(payment => [payment._id, payment]));
+    bookings = list.map(booking => {
+      const ref = booking.paymentID;
+      const payment = byId.get(ref?._id ?? ref) || ref;
+      const start = new Date(booking.reservationStartTime);
+      const end = new Date(booking.reservationEndTime);
+      const date = dateFormat.formatRange(start, end);
+      const time = timeFormat.format(start) + " - " + timeFormat.format(end);
+      const description = (booking.parkingSpotID?.spotLocation || "Unknown spot") + ", " + date + ", " + time;
+      return { ...booking, payment, start, end, date, time, description };
+    });
+    loaded = true;
+    renderHistory();
   } catch (error) {
-    message.textContent = "Couldn’t load your reservation history. Please try again later.";
+    emptyMessage.textContent = "Couldn’t load your reservation history. Please try again later.";
   }
 }
 
 showMyHistory();
-// Use the same spot label as the dashboard.
-function formatSpotLabel(location) {
-  if (typeof location !== "string" || !location.trim()) {
-    return "Unknown spot";
-  }
-
-  const match = location.match(/ - Spot (\d+)$/);
-  return match ? match[1] : location;
-}
-// Load the signed-in driver's reservation and payment history.
-async function loadMyHistory() {
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("Please log in to view your reservation history.");
-  }
-
-  const [reservations, payments] = await Promise.all([
-    getFromApi("/reservations/mine", token),
-    getFromApi("/payments/mine", token)
-  ]);
-
-  return { reservations, payments };
-}
-
-// Add one reservation to the five columns in My Reservations.
-function addHistoryRow(spot, date, time, amount, status) {
-  const row = tableBody.insertRow();
-
-  for (const value of [spot, date, time, amount, status]) {
-    const cell = row.insertCell();
-    cell.textContent = value;
-  }
-}
+// Returning with Back may restore the old page after another booking or cancellation.
+window.addEventListener("pageshow", event => {
+  if (event.persisted) window.location.reload();
+});

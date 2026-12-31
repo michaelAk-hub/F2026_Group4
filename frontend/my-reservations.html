@@ -27,23 +27,21 @@
       <p class="subtitle">Your reservation and payment history</p>
 
       <section class="box" id="reservations">
-        <!-- the filters will work in week 5 -->
         <div class="history-toolbar">
-  <div class="filters" id="filters">
-    <button class="filter-btn active" type="button">All</button>
-    <button class="filter-btn" type="button">Upcoming</button>
-    <button class="filter-btn" type="button">Completed</button>
-    <button class="filter-btn" type="button">Cancelled</button>
-  </div>
-
-  <div class="history-sort">
-    <label for="date-sort">Sort by date</label>
-    <select id="date-sort">
-      <option value="newest">Newest first</option>
-      <option value="oldest">Oldest first</option>
-    </select>
-  </div>
-</div>
+          <div class="filters" id="filters">
+            <button class="filter-btn active" type="button">All</button>
+            <button class="filter-btn" type="button">Upcoming</button>
+            <button class="filter-btn" type="button">Completed</button>
+            <button class="filter-btn" type="button">Cancelled</button>
+          </div>
+          <div class="history-sort">
+            <label for="date-sort">Sort by date</label>
+            <select id="date-sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </div>
+        </div>
 
         <table id="reservations-table">
           <thead>
@@ -55,17 +53,20 @@
               <th>Status</th>
             </tr>
           </thead>
-          <tbody>
-          <!--  <tr><td>05</td><td>26 Oct 2026</td><td>14:00 - 16:00</td><td>€4.00</td><td>Upcoming</td></tr>
-            <tr><td>13</td><td>20 Oct 2026</td><td>11:00 - 13:00</td><td>€4.00</td><td>Completed</td></tr>
-            <tr><td>02</td><td>18 Oct 2026</td><td>16:00 - 18:00</td><td>€4.00</td><td>Cancelled</td></tr>
-         -->
-          </tbody>
+          <tbody></tbody>
         </table>
-
-        <!-- shown only when the user has no reservations -->
-        <p class="empty-message" id="empty-message" hidden>You have no reservations yet.</p>
+        <p class="empty-message" id="empty-message" role="status" hidden></p>
       </section>
+
+      <dialog id="cancel-dialog" class="box" aria-labelledby="cancel-title" aria-describedby="cancel-details cancel-effect">
+        <h2 id="cancel-title">Cancel this reservation?</h2>
+        <p id="cancel-details"></p>
+        <p id="cancel-effect"></p>
+        <form method="dialog" class="form-buttons">
+          <button class="filter-btn" value="keep" autofocus>Keep reservation</button>
+          <button class="filter-btn" value="cancel-booking">Cancel reservation</button>
+        </form>
+      </dialog>
     </main>
   </div>
 
@@ -76,6 +77,7 @@
   </script>
   <script src="js/api.js"></script>
   <!-- Week 9 (Stefania): history.js was loaded twice, the second copy stopped with an error -->
+  <script src="js/toast.js"></script>
   <script src="js/history.js"></script>
 </body>
 </html>
