@@ -7,7 +7,7 @@ const app = require('../src/app');
 const ParkingSpot = require('../src/models/parkingSpot');
 const Sensor = require('../src/models/sensor');
 const Reservation = require('../src/models/reservation');
-const { cleanCoordinates } = require('../src/controllers/sensorsController');
+const { cleanCoordinates, currentAvailability } = require('../src/controllers/sensorsController');
 const { startTestDB, clearTestDB, stopTestDB } = require('./setup');
 
 // A login token of an administrator (the same as the reservation tests)
@@ -209,5 +209,34 @@ describe('Admin sensor API', () => {
     expect(cleanCoordinates('0,-180.5')).toBeNull();
     expect(cleanCoordinates('')).toBeNull();
     expect(cleanCoordinates('1e3,2')).toBeNull();
+  });
+
+  test('TC-G175: a sensor that stopped sending is Unavailable for the admin, the same as on the map (RQ17, RQ28)', async () => {
+    const spot2 = await ParkingSpot.create({ spotLocation: 'Lot A - Spot 06' });
+    const threeMinutesAgo = new Date(Date.now() - 3 * 60 * 1000);
+    // both are still saved as Available, but the first one has been silent for 3 minutes
+    await Sensor.create({ sensorAvailability: 'Available', parkingSpotID: spot._id, sensorLastSeen: threeMinutesAgo });
+    await Sensor.create({ sensorAvailability: 'Available', parkingSpotID: spot2._id, sensorLastSeen: new Date() });
+
+    const list = await asAdmin('get', '/api/sensors');
+    expect(list.body.sensors[0].availability).toBe('Unavailable');
+    expect(list.body.sensors[1].availability).toBe('Available');
+
+    // the map says the same
+    const map = await request(app).get('/api/spots');
+    expect(map.body.spots[0].status).toBe('unknown');
+    expect(map.body.spots[1].status).toBe('empty');
+  });
+
+  test('TC-G176: currentAvailability checks the saved value and the time of the last message (RQ28)', () => {
+    const now = Date.now();
+    const twoMinutes = 2 * 60 * 1000;
+    const seen = (ms) => new Date(now - ms); // the last message was "ms" ago
+
+    expect(currentAvailability({ sensorAvailability: 'Available', sensorLastSeen: seen(1000) }, now)).toBe('Available');
+    expect(currentAvailability({ sensorAvailability: 'Available', sensorLastSeen: seen(twoMinutes) }, now)).toBe('Available');
+    expect(currentAvailability({ sensorAvailability: 'Available', sensorLastSeen: seen(twoMinutes + 1) }, now)).toBe('Unavailable');
+    expect(currentAvailability({ sensorAvailability: 'Available' }, now)).toBe('Unavailable'); // no message yet
+    expect(currentAvailability({ sensorAvailability: 'Unavailable', sensorLastSeen: seen(1000) }, now)).toBe('Unavailable');
   });
 });

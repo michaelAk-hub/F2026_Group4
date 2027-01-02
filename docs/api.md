@@ -404,6 +404,8 @@ All 4 endpoints: Login admin (RQ17). Every spot can have only one sensor.
 }
 ```
 
+`availability` is `Available` only if the sensor is online and sent a message in the last 2 minutes, the same limit as the map (RQ28).
+
 ### `POST /api/sensors` – add a sensor
 
 Body, one of the two:

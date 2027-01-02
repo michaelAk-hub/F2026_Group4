@@ -4,6 +4,7 @@
 const mongoose = require('mongoose');
 const ParkingSpot = require('../models/parkingSpot');
 const Sensor = require('../models/sensor');
+const { SENSOR_TIMEOUT_MS } = require('./spotsController'); // 2 minutes, the same limit as the map
 
 // The coordinates are saved as text "latitude,longitude", e.g. "34.6786,33.0413" (as the map uses them).
 // Gives back the cleaned text, or null if the text is not two correct numbers.
@@ -24,13 +25,24 @@ function cleanLocation(text) {
   return name;
 }
 
+// Is the sensor working now? "Available" or "Unavailable".
+// The server saves "Unavailable" only once a minute, so we also check the last message here.
+// Then the admin page and the map always agree (RQ28). "now" can be passed in by the tests.
+function currentAvailability(sensor, now = Date.now()) {
+  if (sensor.sensorAvailability !== 'Available') return 'Unavailable'; // the sensor is offline
+  if (!sensor.sensorLastSeen) return 'Unavailable'; // it has never sent a message
+  const silentFor = now - sensor.sensorLastSeen.getTime(); // e.g. 30000 = 30 seconds
+  if (silentFor > SENSOR_TIMEOUT_MS) return 'Unavailable'; // no message for too long
+  return 'Available';
+}
+
 // What we send back for one sensor
 function toJson(sensor, spot) {
   return {
     id: sensor._id,
     spotId: spot ? spot._id : sensor.parkingSpotID,
     spotLocation: spot ? spot.spotLocation : null,
-    availability: sensor.sensorAvailability, // "Available" (sends data) or "Unavailable"
+    availability: currentAvailability(sensor), // "Available" (sends data) or "Unavailable"
     coordinates: sensor.sensorLocationCoordinates || null,
     lastSeen: sensor.sensorLastSeen || null, // the last message of the sensor
   };
@@ -167,4 +179,4 @@ async function removeSensor(req, res) {
   res.json({ message: 'Sensor removed. The spot is shown as unknown until a new sensor is added.' });
 }
 
-module.exports = { listSensors, addSensor, updateSensor, removeSensor, cleanCoordinates };
+module.exports = { listSensors, addSensor, updateSensor, removeSensor, cleanCoordinates, currentAvailability };
